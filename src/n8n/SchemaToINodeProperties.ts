@@ -173,6 +173,7 @@ export class N8NINodeProperties {
         if (!content) {
             throw new Error(`No '${regexp}' content found`);
         }
+        const example = this.mediaTypeExample(content);
         const requestBodySchema = content.schema!!;
         const schema = this.refResolver.resolve<OpenAPIV3.SchemaObject>(requestBodySchema)
         if (!schema.properties && schema.type != 'object' && schema.type != 'array') {
@@ -192,6 +193,11 @@ export class N8NINodeProperties {
                     body: '={{ JSON.parse($value) }}'
                 },
             };
+            if (example !== undefined) {
+                field.type = 'json';
+                field.default = JSON.stringify(example, null, 2);
+                delete field.options;
+            }
             fields.push(field);
         }
 
@@ -204,6 +210,10 @@ export class N8NINodeProperties {
                 required: schema.required && schema.required?.includes(key),
             }
             const field = combine(fieldDefaults, fieldPropertyKeys)
+            if (lodash.has(example, [key])) {
+                const value = example[key];
+                field.default = field.type === 'json' ? JSON.stringify(value, null, 2) : value;
+            }
             if (field.type === 'json') {
                 field.routing = {
                     send: {
@@ -226,5 +236,29 @@ export class N8NINodeProperties {
             fields.push(field);
         }
         return fields;
+    }
+
+    private mediaTypeExample(content: OpenAPIV3.MediaTypeObject): any {
+        if (content.example !== undefined) {
+            return content.example;
+        }
+        for (const entry of Object.values(content.examples || {})) {
+            let example: OpenAPIV3.ExampleObject;
+            if ('$ref' in entry) {
+                if (!entry.$ref.startsWith('#/')) {
+                    continue;
+                }
+                try {
+                    example = this.refResolver.resolve<OpenAPIV3.ExampleObject>(entry);
+                } catch {
+                    continue;
+                }
+            } else {
+                example = entry;
+            }
+            if (example.value !== undefined) {
+                return example.value;
+            }
+        }
     }
 }
