@@ -3,6 +3,7 @@ import {INodeProperties, NodePropertyTypes} from "n8n-workflow";
 import {RefResolver} from "../openapi/RefResolver";
 import * as lodash from "lodash";
 import {SchemaExample} from "../openapi/SchemaExample";
+import {parameterFieldName} from "./utils";
 
 type Schema = OpenAPIV3.ReferenceObject | OpenAPIV3.SchemaObject;
 type FromSchemaNodeProperty = Pick<INodeProperties, 'type' | 'default' | 'description' | 'options'>;
@@ -102,7 +103,7 @@ export class N8NINodeProperties {
         }
         const fieldParameterKeys: Partial<INodeProperties> = {
             displayName: lodash.startCase(parameter.name),
-            name: encodeURIComponent(parameter.name.replace(/\./g, "-")),
+            name: parameterFieldName(parameter.name),
             required: parameter.required,
             description: parameter.description,
             default: parameter.example,
@@ -145,12 +146,13 @@ export class N8NINodeProperties {
         if (!parameters) {
             return [];
         }
-        const fields = [];
-        for (const parameter of parameters) {
-            const field = this.fromParameter(parameter)
-            fields.push(field);
+        const effective = new Map<string, OpenAPIV3.ParameterObject>();
+        for (const entry of parameters) {
+            const parameter = this.refResolver.resolve<OpenAPIV3.ParameterObject>(entry);
+            // Operation parameters override path-item parameters with the same name and location.
+            effective.set(`${parameter.in}:${parameter.name}`, parameter);
         }
-        return fields;
+        return Array.from(effective.values(), parameter => this.fromParameter(parameter));
     }
 
     fromSchemaProperty(name: string, property: OpenAPIV3.ReferenceObject | OpenAPIV3.SchemaObject): INodeProperties {
