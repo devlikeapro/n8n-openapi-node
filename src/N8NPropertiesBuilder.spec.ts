@@ -859,7 +859,7 @@ test('body "array" param', () => {
             "type": "options"
         },
         {
-            "default": "",
+            "default": "[]",
             "displayName": "Body",
             "displayOptions": {
                 "show": {
@@ -877,12 +877,47 @@ test('body "array" param', () => {
                     "body": "={{ JSON.parse($value) }}"
                 }
             },
-            "type": "string"
+            "type": "json"
         }
     ]
         expect(result).toEqual(expected)
     }
 )
+
+test('array request body builds a JSON array from the referenced item example', () => {
+    const item = {name: 'Sample'};
+    const doc = {
+        components: {
+            schemas: {
+                Entity: {type: 'object', properties: {name: {type: 'string', example: item.name}}},
+            },
+        },
+        paths: {
+            '/entities': {
+                post: {
+                    operationId: 'createEntities',
+                    tags: ['Entities'],
+                    requestBody: {
+                        required: true,
+                        content: {
+                            'application/json': {
+                                schema: {type: 'array', items: {$ref: '#/components/schemas/Entity'}},
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    };
+    const field = new N8NPropertiesBuilder(doc).build().find(property => property.name === 'body');
+
+    expect(field).toMatchObject({
+        type: 'json',
+        default: JSON.stringify([item], null, 2),
+        required: true,
+        routing: {request: {body: '={{ JSON.parse($value) }}'}},
+    });
+});
 
 test('test overrides', () => {
     const paths = {

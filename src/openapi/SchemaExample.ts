@@ -41,7 +41,8 @@ class SchemaExampleBuilder {
             return obj;
         }
         if ('items' in schema && schema.items) {
-            return [this.build(schema.items)];
+            const item = this.build(schema.items);
+            return item === undefined ? [] : [item];
         }
         return undefined;
     }

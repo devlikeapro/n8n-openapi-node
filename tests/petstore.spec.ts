@@ -401,7 +401,7 @@ test('petstore.json', () => {
             "type": "json"
         },
         {
-            "default": "[\n  null\n]",
+            "default": "[]",
             "displayName": "Photo Urls",
             "displayOptions": {
                 "show": {
@@ -581,7 +581,7 @@ test('petstore.json', () => {
             "type": "json"
         },
         {
-            "default": "[\n  null\n]",
+            "default": "[]",
             "displayName": "Photo Urls",
             "displayOptions": {
                 "show": {
@@ -746,7 +746,7 @@ test('petstore.json', () => {
             }
         },
         {
-            "default": "[\n  null\n]",
+            "default": "[]",
             "description": "Tags to filter by",
             "displayName": "Tags",
             "displayOptions": {
@@ -1536,7 +1536,7 @@ test('petstore.json', () => {
             }
         },
         {
-            "default": "{\n  \"id\": 10,\n  \"username\": \"theUser\",\n  \"firstName\": \"John\",\n  \"lastName\": \"James\",\n  \"email\": \"john@email.com\",\n  \"password\": \"12345\",\n  \"phone\": \"12345\",\n  \"userStatus\": 1\n}",
+            "default": "[\n  {\n    \"id\": 10,\n    \"username\": \"theUser\",\n    \"firstName\": \"John\",\n    \"lastName\": \"James\",\n    \"email\": \"john@email.com\",\n    \"password\": \"12345\",\n    \"phone\": \"12345\",\n    \"userStatus\": 1\n  }\n]",
             "displayName": "Body",
             "displayOptions": {
                 "show": {
