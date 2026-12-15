@@ -136,6 +136,20 @@ By default, it gets **Operations** from OpenAPI spec and converts them to **Acti
 
 It gets `operation.parameters` from OpenAPI spec and converts them to **Query Parameters** in n8n.
 
+By default, query parameters appear as individual fields. To send optional parameters
+only when a user selects them, enable the **Filters** collection.
+
+```typescript
+const properties = new N8NPropertiesBuilder(doc, {queryFilters: true}).build();
+```
+
+Use `queryFilters: ['limit', 'offset']` to group only those OpenAPI parameter names.
+Required parameters always stay visible. For example, leaving **Limit** out of the
+collection omits it from the request. Selecting it and entering `0` sends `limit=0`.
+
+Enabling this option moves the selected fields into a nested collection. When updating
+an existing node, migrate any saved top-level values and check your field overrides.
+
 ## Request Body
 
 It doesn't create the full structure of the request body, only the first level of properties.
