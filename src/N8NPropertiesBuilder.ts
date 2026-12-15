@@ -19,6 +19,8 @@ export interface N8NPropertiesBuilderConfig {
     ResourcePropertiesCollector?: typeof ResourcePropertiesCollector
     operation?: IOperationParser,
     resource?: IResourceParser,
+    /** Group all optional query parameters, or just the listed OpenAPI names, under Filters. */
+    queryFilters?: boolean | string[],
 }
 
 /**
@@ -39,6 +41,7 @@ export class N8NPropertiesBuilder {
     private readonly resourceParser: IResourceParser;
     private readonly OperationsCollector: typeof BaseOperationsCollector;
     private readonly ResourcePropertiesCollector: typeof ResourcePropertiesCollector;
+    private readonly queryFilters: boolean | string[];
 
     constructor(doc: any, config?: N8NPropertiesBuilderConfig) {
         this.doc = doc
@@ -47,6 +50,7 @@ export class N8NPropertiesBuilder {
 
         // DI
         this.operationParser = config?.operation || new DefaultOperationParser()
+        this.queryFilters = config?.queryFilters ?? false
         this.resourceParser = config?.resource || new DefaultResourceParser()
         this.OperationsCollector = config?.OperationsCollector ? config.OperationsCollector : OperationsCollectorImpl
         this.ResourcePropertiesCollector = config?.ResourcePropertiesCollector ? config.ResourcePropertiesCollector : ResourcePropertiesCollector
@@ -62,6 +66,7 @@ export class N8NPropertiesBuilder {
             this.operationParser,
             this.resourceParser,
             this.logger,
+            this.queryFilters,
         )
         this.walker.walk(operationsCollector)
         const operations = operationsCollector.operations

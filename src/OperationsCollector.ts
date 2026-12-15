@@ -21,7 +21,8 @@ export class BaseOperationsCollector implements OpenAPIVisitor {
         doc: any,
         protected operationParser: IOperationParser,
         protected resourceParser: IResourceParser,
-        protected logger: pino.Logger
+        protected logger: pino.Logger,
+        private readonly queryFilters: boolean | string[] = false
     ) {
         this._fields = []
         this.n8nNodeProperties = new N8NINodeProperties(doc)
@@ -115,7 +116,38 @@ export class BaseOperationsCollector implements OpenAPIVisitor {
             }
             fields.push(notice)
         }
-        return fields;
+        return this.groupQueryFilters(fields);
+    }
+
+    private groupQueryFilters(fields: INodeProperties[]): INodeProperties[] {
+        const selection = this.queryFilters;
+        if (!selection) {
+            return fields;
+        }
+        const [options, remaining] = lodash.partition(fields, field => {
+            const send = field.routing?.send;
+            return !field.required && send?.type === 'query' && send.property !== undefined &&
+                (selection === true || selection.includes(send.property));
+        });
+        if (!options.length) {
+            return fields;
+        }
+
+        // A path, header or body field may already use the collection name.
+        const names = new Set(remaining.map(field => field.name));
+        let name = 'filters';
+        for (let i = 1; names.has(name); i++) {
+            name = i === 1 ? 'queryFilters' : `queryFilters${i}`;
+        }
+        remaining.push({
+            displayName: 'Filters',
+            name: name,
+            type: 'collection',
+            placeholder: 'Add Filter',
+            default: {},
+            options: options,
+        });
+        return remaining;
     }
 
     private addDisplayOption(fields: INodeProperties[], resource: string, operation: string) {
