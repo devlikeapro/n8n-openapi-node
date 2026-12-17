@@ -100,14 +100,21 @@ export class N8NINodeProperties {
         if (!fieldSchemaKeys) {
             throw new Error(`Parameter schema nor content not found`)
         }
+        const example = typeof parameter.example === 'string' && /\{\{|\}\}/.test(parameter.example)
+            ? undefined
+            : parameter.example;
         const fieldParameterKeys: Partial<INodeProperties> = {
             displayName: lodash.startCase(parameter.name),
             name: encodeURIComponent(parameter.name.replace(/\./g, "-")),
             required: parameter.required,
             description: parameter.description,
-            default: parameter.example,
+            default: example,
         };
-        const field = combine(fieldParameterKeys, fieldSchemaKeys)
+        const field = combine(fieldParameterKeys, fieldSchemaKeys);
+        if (typeof field.default === 'string' && /\{\{|\}\}/.test(field.default)) {
+            // n8n evaluates {{...}} in defaults as expressions, which breaks the generated fields.
+            field.default = '';
+        }
 
         switch (parameter.in) {
             case "query":
