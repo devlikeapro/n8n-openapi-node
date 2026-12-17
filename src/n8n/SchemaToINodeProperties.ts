@@ -152,7 +152,10 @@ export class N8NINodeProperties {
             // Operation parameters override path-item parameters with the same name and location.
             effective.set(`${parameter.in}:${parameter.name}`, parameter);
         }
-        return Array.from(effective.values(), parameter => this.fromParameter(parameter));
+        return Array.from(effective.values())
+            // n8n routing has no cookie option, so skip cookie params instead of failing the whole operation.
+            .filter(parameter => parameter.in !== 'cookie')
+            .map(parameter => this.fromParameter(parameter));
     }
 
     fromSchemaProperty(name: string, property: OpenAPIV3.ReferenceObject | OpenAPIV3.SchemaObject): INodeProperties {

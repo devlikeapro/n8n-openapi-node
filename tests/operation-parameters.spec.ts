@@ -45,3 +45,19 @@ test('path-item parameters and URL placeholders use the generated field names', 
         routing: {request: {url: '=/users/{{$parameter["user-id"]}}/files/{{$parameter["file-name"]}}'}},
     });
 });
+
+test('cookie parameters do not drop the operation', () => {
+    const paths = {
+        '/files': {
+            parameters: [
+                {name: 'session', in: 'cookie', schema: {type: 'string'}},
+                {name: 'limit', in: 'query', schema: {type: 'number'}},
+            ],
+            get: {tags: ['Files']},
+        },
+    };
+    const [, operation, , ...fields] = new N8NPropertiesBuilder({paths}).build();
+
+    expect(operation.options?.[0]).toMatchObject({name: 'GET /files'});
+    expect(fields.map(field => field.name)).toEqual(['limit']);
+});
