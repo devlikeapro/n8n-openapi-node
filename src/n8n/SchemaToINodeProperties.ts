@@ -181,10 +181,9 @@ export class N8NINodeProperties {
 
         const fields = [];
         if (schema.type === "array" && schema.items) {
-            const innerSchema = this.refResolver.resolve<OpenAPIV3.SchemaObject>(schema.items)
-            const fieldPropertyKeys: FromSchemaNodeProperty = this.fromSchemaProperty("body", innerSchema)
+            const fieldPropertyKeys: FromSchemaNodeProperty = this.fromSchemaProperty("body", schema)
             const fieldDefaults: Partial<INodeProperties> = {
-                required: !!schema.required
+                required: body.required
             }
             const field = combine(fieldDefaults, fieldPropertyKeys)
             field.routing = {
