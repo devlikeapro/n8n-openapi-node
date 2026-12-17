@@ -426,7 +426,7 @@ test('petstore.json', () => {
             "type": "json"
         },
         {
-            "default": "[\n  {}\n]",
+            "default": "[]",
             "displayName": "Tags",
             "displayOptions": {
                 "show": {
@@ -606,7 +606,7 @@ test('petstore.json', () => {
             "type": "json"
         },
         {
-            "default": "[\n  {}\n]",
+            "default": "[]",
             "displayName": "Tags",
             "displayOptions": {
                 "show": {

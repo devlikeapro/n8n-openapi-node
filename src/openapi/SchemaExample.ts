@@ -1,6 +1,19 @@
 import {RefResolver} from "./RefResolver";
 import {OpenAPIV3} from "openapi-types";
 
+function isEmptyExample(value: any): boolean {
+    if (value === undefined) {
+        return true;
+    }
+    if (Array.isArray(value)) {
+        return value.every(isEmptyExample);
+    }
+    if (value && typeof value === 'object') {
+        return Object.values(value).every(isEmptyExample);
+    }
+    return false;
+}
+
 class SchemaExampleBuilder {
     private visitedRefs: Set<string> = new Set<string>();
 
@@ -42,7 +55,7 @@ class SchemaExampleBuilder {
         }
         if ('items' in schema && schema.items) {
             const item = this.build(schema.items);
-            return item === undefined ? [] : [item];
+            return isEmptyExample(item) ? [] : [item];
         }
         return undefined;
     }

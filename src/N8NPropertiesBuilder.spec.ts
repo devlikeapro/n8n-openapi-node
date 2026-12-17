@@ -919,6 +919,36 @@ test('array request body builds a JSON array from the referenced item example', 
     });
 });
 
+test('array request body defaults to an empty array when object items have no example', () => {
+    const doc = {
+        paths: {
+            '/entities': {
+                post: {
+                    operationId: 'createEntities',
+                    tags: ['Entities'],
+                    requestBody: {
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    type: 'array',
+                                    items: {type: 'object', properties: {name: {type: 'string'}}},
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    };
+    const field = new N8NPropertiesBuilder(doc).build().find(property => property.name === 'body');
+
+    expect(field).toMatchObject({
+        type: 'json',
+        default: '[]',
+        routing: {request: {body: '={{ JSON.parse($value) }}'}},
+    });
+});
+
 test('test overrides', () => {
     const paths = {
         '/api/entities': {
