@@ -120,9 +120,11 @@ export class Petstore implements INodeType {
 
 1. **Resource** - a list of **Tags** from OpenAPI spec
 2. **Operation** - a list of **Operations** from OpenAPI spec (aka **Actions** in n8n)
-3. **Query Parameters** - a list of `operation.parameters` from OpenAPI spec
+3. **Query Parameters** - parameters with `in: query`
 4. **Request Body** - a list of `operation.requestBody.content` from OpenAPI spec (only for `application/json`)
-5. **Headers** - a list of `operation.parameters` from OpenAPI spec
+5. **Headers** - parameters with `in: header`
+
+Operations inherit parameters from their path item. An operation can override an inherited parameter with the same name and location.
 
 ## Resource
 
@@ -134,7 +136,7 @@ By default, it gets **Operations** from OpenAPI spec and converts them to **Acti
 
 ## Query Parameters
 
-It gets `operation.parameters` from OpenAPI spec and converts them to **Query Parameters** in n8n.
+It converts query parameters from the OpenAPI spec to **Query Parameters** in n8n.
 
 ## Request Body
 
@@ -158,7 +160,7 @@ it creates 2 fields in n8n:
 
 ## Headers
 
-It gets `operation.parameters` from OpenAPI spec and converts them to **Headers** in n8n.
+It converts header parameters from the OpenAPI spec to **Headers** in n8n.
 
 # Customization
 

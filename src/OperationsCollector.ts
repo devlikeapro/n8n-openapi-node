@@ -84,8 +84,7 @@ export class BaseOperationsCollector implements OpenAPIVisitor {
         const resources = operation.tags!!.map((tag: string) => this.resourceParser.value({name: tag}))
         for (const resourceName of resources) {
             const fields = lodash.cloneDeep(operationFields)
-            const operationName = option.name;
-            this.addDisplayOption(fields, resourceName, operationName)
+            this.addDisplayOption(fields, resourceName, option.value)
             this.optionsByResource.add(resourceName, option);
             this._fields.push(...fields)
         }
@@ -96,7 +95,8 @@ export class BaseOperationsCollector implements OpenAPIVisitor {
      */
     parseFields(operation: OpenAPIV3.OperationObject, context: OperationContext) {
         const fields = [];
-        const parameterFields = this.n8nNodeProperties.fromParameters(operation.parameters)
+        const parameters = [...(context.path.parameters ?? []), ...(operation.parameters ?? [])]
+        const parameterFields = this.n8nNodeProperties.fromParameters(parameters)
         fields.push(...parameterFields);
 
         try {
